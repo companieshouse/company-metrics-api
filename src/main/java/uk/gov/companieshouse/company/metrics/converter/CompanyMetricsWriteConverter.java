@@ -1,18 +1,18 @@
 package uk.gov.companieshouse.company.metrics.converter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.BasicDBObject;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.WritingConverter;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
 
 @WritingConverter
 public class CompanyMetricsWriteConverter implements
         Converter<MetricsApi, BasicDBObject> {
 
-    private final ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
-    public CompanyMetricsWriteConverter(ObjectMapper objectMapper) {
+    public CompanyMetricsWriteConverter(JsonMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 

@@ -1,17 +1,17 @@
 package uk.gov.companieshouse.company.metrics.converter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.bson.Document;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.ReadingConverter;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
 
 @ReadingConverter
 public class CompanyMetricsReadConverter implements Converter<Document, MetricsApi> {
 
-    private final ObjectMapper mapper;
+    private final JsonMapper mapper;
 
-    public CompanyMetricsReadConverter(ObjectMapper mapper) {
+    public CompanyMetricsReadConverter(JsonMapper mapper) {
         this.mapper = mapper;
     }
 

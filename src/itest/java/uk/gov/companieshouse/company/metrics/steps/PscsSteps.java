@@ -15,12 +15,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.companieshouse.api.metrics.CountsApi;
 import uk.gov.companieshouse.api.metrics.InternalData;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
@@ -72,7 +70,7 @@ public class PscsSteps {
 
     private final PscRepository pscRepository;
 
-    private final TestRestTemplate restTemplate;
+    private final RestTestClient restTestClient;
 
     private final HttpHeaders headers = new HttpHeaders();
 
@@ -81,11 +79,11 @@ public class PscsSteps {
             AppointmentRepository appointmentRepository,
             PscStatementsRepository pscStatementsRepository,
             PscRepository pscRepository,
-            TestRestTemplate restTemplate) {
+            RestTestClient restTestClient) {
         this.chargesRepository = chargesRepository;
         this.companyMetricsRepository = companyMetricsRepository;
         this.appointmentRepository = appointmentRepository;
-        this.restTemplate = restTemplate;
+        this.restTestClient = restTestClient;
         this.pscStatementsRepository = pscStatementsRepository;
         this.pscRepository = pscRepository;
     }
@@ -240,13 +238,16 @@ public class PscsSteps {
                 .internalData(new InternalData()
                         .updatedBy(updatedBy));
 
-        HttpEntity<MetricsRecalculateApi> request = new HttpEntity<>(requestBody, headers);
-        ResponseEntity<Void> response = restTemplate.exchange(RECALCULATE_URI, HttpMethod.POST,
-                request, Void.class, CONTEXT.get(COMPANY_NUMBER));
-        CONTEXT.set(RESPONSE_BODY, response.getBody());
-        CONTEXT.set(STATUS_CODE, response.getStatusCodeValue());
+        EntityExchangeResult<Void> response = restTestClient.post()
+                .uri(RECALCULATE_URI, CONTEXT.get(COMPANY_NUMBER))
+                .headers(h -> h.addAll(headers))
+                .body(requestBody)
+                .exchange()
+                .returnResult(Void.class);
+        CONTEXT.set(RESPONSE_BODY, response.getResponseBody());
+        CONTEXT.set(STATUS_CODE, response.getStatus().value());
 
-        URI location = response.getHeaders().getLocation();
+        URI location = response.getResponseHeaders().getLocation();
         if (location != null) {
             CONTEXT.set(LOCATION, location.toString());
         }

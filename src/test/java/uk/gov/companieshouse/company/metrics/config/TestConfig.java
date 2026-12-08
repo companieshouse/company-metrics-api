@@ -1,16 +1,15 @@
 package uk.gov.companieshouse.company.metrics.config;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import uk.gov.companieshouse.company.metrics.converter.CompanyMetricsReadConverter;
 import uk.gov.companieshouse.company.metrics.converter.CompanyMetricsWriteConverter;
 import uk.gov.companieshouse.company.metrics.converter.EnumConverters;
@@ -28,7 +27,7 @@ public class TestConfig {
     @Bean
     public MongoCustomConversions mongoCustomConversions() {
 
-        ObjectMapper objectMapper = objectMapper();
+        JsonMapper objectMapper = objectMapper();
         return new MongoCustomConversions(List.of(new CompanyMetricsReadConverter(objectMapper),
                 new EnumConverters.StringToEnum(),
                 new EnumConverters.EnumToString(),
@@ -40,20 +39,17 @@ public class TestConfig {
      */
 
     @Bean
-    public ObjectMapper objectMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        // Exclude properties with null values from being serialised
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+    public JsonMapper objectMapper() {
         SimpleModule module = new SimpleModule();
         module.addSerializer(LocalDate.class, new LocalDateSerializer());
         module.addDeserializer(LocalDate.class, new LocalDateDeSerializer());
         module.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer());
         module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeSerializer());
-        objectMapper.registerModule(module);
-        objectMapper.registerModule(new JavaTimeModule());
-        return objectMapper;
+        return JsonMapper.builder()
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .addModule(module)
+                .build();
     }
 
 }

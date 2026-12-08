@@ -1,9 +1,7 @@
 package uk.gov.companieshouse.company.metrics.converter;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Objects;
@@ -15,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.FileCopyUtils;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.companieshouse.company.metrics.config.TestConfig;
 import uk.gov.companieshouse.company.metrics.model.CompanyMetricsDocument;
 
@@ -25,7 +24,7 @@ class CompanyMetricsReadConverterTest {
     String companyMetricsData;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper objectMapper;
 
     @BeforeEach
     void setup() throws IOException {
@@ -46,8 +45,7 @@ class CompanyMetricsReadConverterTest {
         assertThat(companyMetricsDocument.getCompanyMetrics().getMortgage().getTotalCount()).isEqualTo(51);
         assertThat(companyMetricsDocument.getCompanyMetrics().getMortgage().getSatisfiedCount()).isEqualTo(42);
         assertThat(companyMetricsDocument.getCompanyMetrics().getMortgage().getPartSatisfiedCount()).isZero();
-        assertTrue(objectMapper.getRegisteredModuleIds().stream().findFirst().isPresent());
-        assertTrue(objectMapper.getRegisteredModuleIds().stream().findFirst().get().toString().contains("SimpleModule"));
+        assertThat(objectMapper.registeredModules()).anyMatch(module -> module.getModuleName().contains("SimpleModule"));
 
     }
 }

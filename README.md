@@ -31,6 +31,9 @@ on Confluence.
 
 ## Development
 
+The service uses Java 21 and Spring Boot 4.2. JSON is handled by Spring's auto-configured Jackson 3 `JsonMapper`;
+MongoDB converters derive a separate mapper to preserve BSON date and empty-value handling.
+
 Common commands used for development and running locally can be found in the Makefile, each make target has a
 description which can be listed by running `make help`
 
@@ -51,6 +54,18 @@ test-unit            Run unit tests
 
 ## Running mongodb locally
 From root folder of this project run ```docker-compose up -d```
+
+## Running tests
+
+Run unit tests with `mvn test`. With Docker running, run integration tests with
+`mvn failsafe:integration-test failsafe:verify` after `mvn test-compile`.
+Run `mvn verify` to build the executable jar and run both suites.
+
+## OpenTelemetry
+
+Set `OTEL_LOG_ENABLED=true` to enable OpenTelemetry and `OTEL_EXPORTER_OTLP_ENDPOINT` to the collector's
+HTTP base URL (default `http://localhost:4318`). The native Spring Boot starter exports logs, traces and metrics
+to `/v1/logs`, `/v1/traces` and `/v1/metrics`, respectively.
 
 ## Makefile Changes
 The `analyse-pull-request` job on concourse runs when we push code to an open PR and this job runs `make test-unit` AND

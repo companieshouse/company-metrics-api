@@ -2,7 +2,7 @@ package uk.gov.companieshouse.company.metrics.controller;
 
 import static org.springframework.http.HttpHeaders.LOCATION;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

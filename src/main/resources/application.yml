@@ -62,6 +62,20 @@ spring:
         collection: ${REGISTERS_COLLECTION_NAME:company_registers}
 
 management:
+  opentelemetry:
+    enabled: ${OTEL_LOG_ENABLED:false}
+    logging:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+  otlp:
+    metrics:
+      export:
+        url: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
   health:
     mongo:
       enabled: false
@@ -75,3 +89,5 @@ management:
     health:
       show-details: never
       enabled: true
+      probes:
+        enabled: false

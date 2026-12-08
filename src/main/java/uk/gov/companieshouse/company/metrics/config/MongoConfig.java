@@ -1,10 +1,6 @@
 package uk.gov.companieshouse.company.metrics.config;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -18,6 +14,10 @@ import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
 import org.springframework.data.mongodb.core.convert.MongoConverter;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import uk.gov.companieshouse.api.charges.ScottishAlterationsApi;
 import uk.gov.companieshouse.api.charges.TransactionsLinks;
 import uk.gov.companieshouse.company.metrics.converter.CompanyMetricsReadConverter;
@@ -41,9 +41,9 @@ public class MongoConfig {
      * Custom mongo Conversions.
      */
     @Bean
-    public MongoCustomConversions mongoCustomConversions() {
+    public MongoCustomConversions mongoCustomConversions(JsonMapper jsonMapper) {
 
-        ObjectMapper objectMapper = customMapper();
+        JsonMapper objectMapper = customMapper(jsonMapper);
         return new MongoCustomConversions(List.of(new CompanyMetricsReadConverter(objectMapper),
                 new RegistersReadConverter(objectMapper),
                 new EnumConverters.StringToEnum(),
@@ -62,13 +62,14 @@ public class MongoConfig {
     protected MongoConverter getMongoConverter(ApplicationContext applicationContext,
             MongoDatabaseFactory factory) {
         DbRefResolver dbRefResolver = new DefaultDbRefResolver(factory);
+        MongoCustomConversions conversions = applicationContext.getBean(MongoCustomConversions.class);
         MongoMappingContext mappingContext = new MongoMappingContext();
-        mappingContext.setSimpleTypeHolder(mongoCustomConversions().getSimpleTypeHolder());
+        mappingContext.setSimpleTypeHolder(conversions.getSimpleTypeHolder());
         mappingContext.setApplicationContext(applicationContext);
         mappingContext.afterPropertiesSet();
 
         MappingMongoConverter converter = new MappingMongoConverter(dbRefResolver, mappingContext);
-        converter.setCustomConversions(mongoCustomConversions());
+        converter.setCustomConversions(conversions);
         converter.afterPropertiesSet();
         return converter;
     }
@@ -76,24 +77,23 @@ public class MongoConfig {
     /**
      * Custom object mapper with custom settings.
      */
-    private ObjectMapper customMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        // Exclude properties with null values from being serialised
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    private JsonMapper customMapper(JsonMapper jsonMapper) {
         SimpleModule module = new SimpleModule();
         module.addSerializer(LocalDate.class, new LocalDateSerializer());
         module.addDeserializer(LocalDate.class, new LocalDateDeSerializer());
         module.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer());
         module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeSerializer());
         module.addSerializer(String.class, new NonBlankStringSerializer());
-        module.addSerializer(ScottishAlterationsApi.class, new NotNullFieldObjectSerializer());
-        module.addSerializer(TransactionsLinks.class, new NotNullFieldObjectSerializer());
+        module.addSerializer(ScottishAlterationsApi.class, new NotNullFieldObjectSerializer(jsonMapper));
+        module.addSerializer(TransactionsLinks.class, new NotNullFieldObjectSerializer(jsonMapper));
         module.addSerializer(OffsetDateTime.class, new OffsetDateTimeSerializer());
         module.addDeserializer(OffsetDateTime.class, new OffsetDateTimeDeSerializer());
-        objectMapper.registerModule(module);
-        return objectMapper;
+        // BSON date serializers must not leak into the HTTP mapper.
+        return jsonMapper.rebuild()
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
+                .addModule(module)
+                .build();
     }
 }

@@ -1,28 +1,27 @@
 package uk.gov.companieshouse.company.metrics.serialization;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeType;
-import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Date;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.node.JsonNodeType;
 import uk.gov.companieshouse.company.metrics.util.DateTimeFormatter;
 
-public class LocalDateDeSerializer extends JsonDeserializer<LocalDate> {
+public class LocalDateDeSerializer extends ValueDeserializer<LocalDate> {
 
     @Override
     public LocalDate deserialize(JsonParser jsonParser,
-            DeserializationContext deserializationContext) throws IOException {
+            DeserializationContext deserializationContext) {
         JsonNode jsonNode = jsonParser.readValueAsTree();
         try {
             var dateJsonNode = jsonNode.get("$date");
             if (dateJsonNode == null) {
-                return DateTimeFormatter.parse(jsonNode.textValue());
+                return DateTimeFormatter.parse(jsonNode.stringValue());
             } else if (dateJsonNode.getNodeType() == JsonNodeType.STRING) {
-                var dateStr = dateJsonNode.textValue();
+                var dateStr = dateJsonNode.stringValue();
                 return DateTimeFormatter.parse(dateStr);
             } else {
                 var longDate = dateJsonNode.get("$numberLong").asLong();

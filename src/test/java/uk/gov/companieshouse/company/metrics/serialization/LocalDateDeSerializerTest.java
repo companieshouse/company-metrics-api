@@ -3,10 +3,6 @@ package uk.gov.companieshouse.company.metrics.serialization;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeType;
 import java.io.IOException;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Assertions;
@@ -15,6 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeType;
 import uk.gov.companieshouse.company.metrics.util.DateTimeFormatter;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,7 +40,7 @@ class LocalDateDeSerializerTest {
     @Test
     void testDeserializeTextValue() throws IOException {
         when(jsonNode.get(any())).thenReturn(null);
-        when(jsonNode.textValue()).thenReturn(DATE_STRING);
+        when(jsonNode.stringValue()).thenReturn(DATE_STRING);
         LocalDate localDate = deserializer.deserialize(jsonParser, deserializationContext);
 
         Assertions.assertEquals(DateTimeFormatter.parse(DATE_STRING), localDate);
@@ -50,7 +50,7 @@ class LocalDateDeSerializerTest {
     void testDeserializeJsonNodeTextualValue() throws IOException {
         when(jsonNode.get(any())).thenReturn(jsonNode);
         when(jsonNode.getNodeType()).thenReturn(JsonNodeType.STRING);
-        when(jsonNode.textValue()).thenReturn(DATE_STRING);
+        when(jsonNode.stringValue()).thenReturn(DATE_STRING);
         LocalDate localDate = deserializer.deserialize(jsonParser, deserializationContext);
 
         Assertions.assertEquals(DateTimeFormatter.parse(DATE_STRING), localDate);

@@ -2,20 +2,20 @@ package uk.gov.companieshouse.company.metrics.serialization;
 
 import static org.mockito.Mockito.verify;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import java.io.IOException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
 
 @ExtendWith(MockitoExtension.class)
 class NonBlankStringSerializerTest {
 
     @Mock
-    private SerializerProvider serializerProvider;
+    private SerializationContext serializerProvider;
     @Mock
     private JsonGenerator jsonGenerator;
 

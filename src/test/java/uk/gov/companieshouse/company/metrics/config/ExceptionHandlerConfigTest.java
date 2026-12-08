@@ -53,7 +53,7 @@ class ExceptionHandlerConfigTest {
     void handleGenericExceptionTest() {
         Exception exp = new Exception("some error");
         ResponseEntity<Object> response = exceptionHandlerConfig.handleException(exp, request);
-        assertEquals(500, response.getStatusCodeValue());
+        assertEquals(500, response.getStatusCode().value());
     }
 
     @Test
@@ -72,7 +72,7 @@ class ExceptionHandlerConfigTest {
         };
         HttpMessageNotReadableException exp = new HttpMessageNotReadableException("some error", inputMessage);
         ResponseEntity<Object> response = exceptionHandlerConfig.handleBadRequestException(exp, request);
-        assertEquals(400, response.getStatusCodeValue());
+        assertEquals(400, response.getStatusCode().value());
     }
 
     @Test
@@ -80,7 +80,7 @@ class ExceptionHandlerConfigTest {
     void handleExceptionKafkaNon200ResponseTest() {
         InvalidDataAccessApiUsageException exp = new InvalidDataAccessApiUsageException("Mongo test exception");
         ResponseEntity<Object> response = exceptionHandlerConfig.handleServiceUnavailableException(exp, request);
-        assertEquals(503, response.getStatusCodeValue());
+        assertEquals(503, response.getStatusCode().value());
     }
 
     @Test
@@ -88,6 +88,6 @@ class ExceptionHandlerConfigTest {
     void handleCausedByDataAccessExceptionTest() {
         DataAccessResourceFailureException exp = new DataAccessResourceFailureException("Test exception");
         ResponseEntity<Object> response = exceptionHandlerConfig.handleServiceUnavailableException(exp, request);
-        assertEquals(503, response.getStatusCodeValue());
+        assertEquals(503, response.getStatusCode().value());
     }
 }
