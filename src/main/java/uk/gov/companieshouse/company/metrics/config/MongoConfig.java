@@ -43,12 +43,12 @@ public class MongoConfig {
     @Bean
     public MongoCustomConversions mongoCustomConversions(JsonMapper jsonMapper) {
 
-        JsonMapper objectMapper = customMapper(jsonMapper);
-        return new MongoCustomConversions(List.of(new CompanyMetricsReadConverter(objectMapper),
-                new RegistersReadConverter(objectMapper),
+        JsonMapper mongoJsonMapper = mongoJsonMapper(jsonMapper);
+        return new MongoCustomConversions(List.of(new CompanyMetricsReadConverter(mongoJsonMapper),
+                new RegistersReadConverter(mongoJsonMapper),
                 new EnumConverters.StringToEnum(),
                 new EnumConverters.EnumToString(),
-                new CompanyMetricsWriteConverter(objectMapper), new OffsetDateTimeReadConverter(),
+                new CompanyMetricsWriteConverter(mongoJsonMapper), new OffsetDateTimeReadConverter(),
                 new OffsetDateTimeWriteConverter()));
     }
 
@@ -75,9 +75,9 @@ public class MongoConfig {
     }
 
     /**
-     * Custom object mapper with custom settings.
+     * Custom JSON mapper with custom settings.
      */
-    private JsonMapper customMapper(JsonMapper jsonMapper) {
+    private JsonMapper mongoJsonMapper(JsonMapper jsonMapper) {
         SimpleModule module = new SimpleModule();
         module.addSerializer(LocalDate.class, new LocalDateSerializer());
         module.addDeserializer(LocalDate.class, new LocalDateDeSerializer());

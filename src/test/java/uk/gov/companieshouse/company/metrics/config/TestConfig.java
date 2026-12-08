@@ -27,19 +27,19 @@ public class TestConfig {
     @Bean
     public MongoCustomConversions mongoCustomConversions() {
 
-        JsonMapper objectMapper = objectMapper();
-        return new MongoCustomConversions(List.of(new CompanyMetricsReadConverter(objectMapper),
+        JsonMapper jsonMapper = jsonMapper();
+        return new MongoCustomConversions(List.of(new CompanyMetricsReadConverter(jsonMapper),
                 new EnumConverters.StringToEnum(),
                 new EnumConverters.EnumToString(),
-                new CompanyMetricsWriteConverter(objectMapper)));
+                new CompanyMetricsWriteConverter(jsonMapper)));
     }
 
     /**
-     * Custom object mapper with custom settings.
+     * Custom JSON mapper with custom settings.
      */
 
     @Bean
-    public JsonMapper objectMapper() {
+    public JsonMapper jsonMapper() {
         SimpleModule module = new SimpleModule();
         module.addSerializer(LocalDate.class, new LocalDateSerializer());
         module.addDeserializer(LocalDate.class, new LocalDateDeSerializer());

@@ -9,17 +9,17 @@ import uk.gov.companieshouse.api.metrics.MetricsApi;
 @ReadingConverter
 public class CompanyMetricsReadConverter implements Converter<Document, MetricsApi> {
 
-    private final JsonMapper mapper;
+    private final JsonMapper jsonMapper;
 
-    public CompanyMetricsReadConverter(JsonMapper mapper) {
-        this.mapper = mapper;
+    public CompanyMetricsReadConverter(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
     }
 
     @Override
     public MetricsApi convert(Document source) {
         try {
             // Use a custom converter for the ISO datetime stamps
-            return mapper.readValue(source.toJson(), MetricsApi.class);
+            return jsonMapper.readValue(source.toJson(), MetricsApi.class);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }

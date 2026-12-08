@@ -62,7 +62,7 @@ class CompanyMetricsControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private JsonMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     private CompanyMetricsService companyMetricsService;
@@ -82,7 +82,7 @@ class CompanyMetricsControllerTest {
                         .header(ERIC_IDENTITY, "SOME_IDENTITY")
                         .header(ERIC_IDENTITY_TYPE, "key"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(objectMapper.writeValueAsString(
+                .andExpect(content().string(jsonMapper.writeValueAsString(
                         testData.populateCompanyMetricsDocument().getCompanyMetrics())))
                 .andExpect(content().json("""
                         {

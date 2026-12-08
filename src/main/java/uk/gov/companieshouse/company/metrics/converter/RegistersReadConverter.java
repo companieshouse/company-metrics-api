@@ -9,17 +9,17 @@ import uk.gov.companieshouse.api.registers.CompanyRegister;
 @ReadingConverter
 public class RegistersReadConverter implements Converter<Document, CompanyRegister> {
 
-    private final JsonMapper mapper;
+    private final JsonMapper jsonMapper;
 
-    public RegistersReadConverter(JsonMapper mapper) {
-        this.mapper = mapper;
+    public RegistersReadConverter(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
     }
 
     @Override
     public CompanyRegister convert(Document source) {
         try {
             // Use a custom converter for the ISO datetime stamps
-            return mapper.readValue(source.toJson(), CompanyRegister.class);
+            return jsonMapper.readValue(source.toJson(), CompanyRegister.class);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }

@@ -24,7 +24,7 @@ class CompanyMetricsReadConverterTest {
     String companyMetricsData;
 
     @Autowired
-    private JsonMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @BeforeEach
     void setup() throws IOException {
@@ -39,13 +39,13 @@ class CompanyMetricsReadConverterTest {
 
         Document metricsBson = Document.parse(companyMetricsData);
         CompanyMetricsDocument companyMetricsDocument =
-                objectMapper.convertValue(metricsBson, CompanyMetricsDocument.class);
+                jsonMapper.convertValue(metricsBson, CompanyMetricsDocument.class);
         assertThat(companyMetricsDocument).isNotNull();
         assertThat(companyMetricsDocument.getCompanyMetrics()).isNotNull();
         assertThat(companyMetricsDocument.getCompanyMetrics().getMortgage().getTotalCount()).isEqualTo(51);
         assertThat(companyMetricsDocument.getCompanyMetrics().getMortgage().getSatisfiedCount()).isEqualTo(42);
         assertThat(companyMetricsDocument.getCompanyMetrics().getMortgage().getPartSatisfiedCount()).isZero();
-        assertThat(objectMapper.registeredModules()).anyMatch(module -> module.getModuleName().contains("SimpleModule"));
+        assertThat(jsonMapper.registeredModules()).anyMatch(module -> module.getModuleName().contains("SimpleModule"));
 
     }
 }

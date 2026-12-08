@@ -10,10 +10,10 @@ import uk.gov.companieshouse.api.metrics.MetricsApi;
 public class CompanyMetricsWriteConverter implements
         Converter<MetricsApi, BasicDBObject> {
 
-    private final JsonMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
-    public CompanyMetricsWriteConverter(JsonMapper objectMapper) {
-        this.objectMapper = objectMapper;
+    public CompanyMetricsWriteConverter(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
     }
 
     /**
@@ -25,7 +25,7 @@ public class CompanyMetricsWriteConverter implements
     @Override
     public BasicDBObject convert(MetricsApi source) {
         try {
-            return BasicDBObject.parse(objectMapper.writeValueAsString(source));
+            return BasicDBObject.parse(jsonMapper.writeValueAsString(source));
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }

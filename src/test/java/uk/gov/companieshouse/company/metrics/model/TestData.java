@@ -16,19 +16,19 @@ import uk.gov.companieshouse.api.metrics.MetricsRecalculateApi;
 public class TestData {
 
     @Autowired
-    private JsonMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     public MetricsApi createMetricsApi(String jsonFileName) throws IOException {
 
         String companyMetricsDocument = loadTestDataFile(jsonFileName);
-        return getObjectMapper().readValue(companyMetricsDocument, MetricsApi.class);
+        return getJsonMapper().readValue(companyMetricsDocument, MetricsApi.class);
 
     }
 
     public Updated createUpdated(String jsonFileName) throws IOException {
 
         String companyMetricsDocument = loadTestDataFile(jsonFileName);
-        return getObjectMapper().readValue(companyMetricsDocument, Updated.class);
+        return getJsonMapper().readValue(companyMetricsDocument, Updated.class);
 
     }
 
@@ -38,9 +38,9 @@ public class TestData {
         return FileCopyUtils.copyToString(jsonPayload);
     }
 
-    public JsonMapper getObjectMapper() {
-        objectMapper = objectMapper == null ? new JsonMapper() : objectMapper;
-        return objectMapper;
+    public JsonMapper getJsonMapper() {
+        jsonMapper = jsonMapper == null ? new JsonMapper() : jsonMapper;
+        return jsonMapper;
     }
 
     public MetricsRecalculateApi populateMetricsRecalculateApiForCharges() {
@@ -121,7 +121,7 @@ public class TestData {
 
     public CompanyMetricsDocument populateUnversionedFullCompanyMetricsDocument() throws IOException {
         String content = loadTestDataFile("full-company-metrics-document.json");
-        return getObjectMapper().readValue(content, CompanyMetricsDocument.class);
+        return getJsonMapper().readValue(content, CompanyMetricsDocument.class);
     }
 
     public CompanyMetricsDocument populateFullCompanyMetricsDocument() throws IOException {

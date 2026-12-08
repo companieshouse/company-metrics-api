@@ -32,7 +32,7 @@ import uk.gov.companieshouse.company.metrics.repository.metrics.CompanyMetricsRe
 public class CompanyMetricsApiSteps {
 
     @Autowired
-    private JsonMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @Autowired
     private RestTestClient restTestClient;
@@ -127,7 +127,7 @@ public class CompanyMetricsApiSteps {
         String file = FileCopyUtils.copyToString(new InputStreamReader(
                 new FileInputStream("src/itest/resources/json/output/" + jsonFileName + ".json")));
 
-        MetricsApi expected = objectMapper.readValue(file, MetricsApi.class);
+        MetricsApi expected = jsonMapper.readValue(file, MetricsApi.class);
 
         MetricsApi actual = (MetricsApi) CucumberContext.CONTEXT.get("getResponseBody");
         assertThat(actual).isEqualTo(expected);
