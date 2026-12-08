@@ -23,7 +23,8 @@ class CompanyMetricsApiApplicationTest {
 
     @Test
     void shouldStartApplication() {
-        Executable executable = () -> CompanyMetricsApiApplication.main(new String[0]);
+        // Pass --server.port=0 to the main() call so the second application also uses an available port
+        Executable executable = () -> CompanyMetricsApiApplication.main(new String[] {"--server.port=0"});
         assertDoesNotThrow(executable);
     }
 
