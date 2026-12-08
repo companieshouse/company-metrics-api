@@ -6,6 +6,29 @@ company-metrics-api is responsible for
 2. Company Metrics API has a single RESTful endpoint to GET company metrics and a single RPC (action based) endpoint to force a metrics recalculation
 3. Company Metrics API is a store for few different types of resource metrics: charges, officers and pscs.
 
+## Architectural context
+
+company-metrics-api is part of the event-driven Data Synchronisation service, which keeps CHS data in step with CHIPS.
+
+1. **Source data ingestion** – CHIPS deltas are sent to `chs-delta-api` and handled by the relevant delta consumer
+   (`xxx-delta-consumer`). The consumer calls the matching source-data API (`xxx-data-api`), which writes the source
+   records (for example charges, officers/appointments and PSCs) to MongoDB.
+2. **Change notification** – the source-data API publishes a resource-changed event through `chs-kafka-api` onto the
+   CHS streaming (Kafka) platform.
+3. **Metrics recalculation** – `company-metrics-consumer` consumes charge, officer/appointment, PSC and register events
+   and calls this API to recalculate the relevant metrics for the company.
+4. **Metrics storage** – this API recalculates the metrics from the source collections already populated in MongoDB
+   and stores the consolidated company metrics snapshot in the `company_metrics` collection.
+
+This API does not ingest source records; it only derives and stores metrics from data that the source-data APIs have
+already persisted.
+
+![Company metrics architecture](docs/images/company-metrics-architecture.png)
+
+For further reading, see
+[Data Synchronisation Service Architecture](https://companieshouse.atlassian.net/wiki/spaces/DSPR/pages/3634724966/Data+Synchronisation+Service+Architecture)
+on Confluence.
+
 ## Development
 
 Common commands used for development and running locally can be found in the Makefile, each make target has a
