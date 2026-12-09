@@ -1,16 +1,16 @@
 package uk.gov.companieshouse.company.metrics.serialization;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 import uk.gov.companieshouse.company.metrics.logging.DataMapHolder;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 
-public class LocalDateTimeDeSerializer extends JsonDeserializer<LocalDateTime> {
+public class LocalDateTimeDeSerializer extends ValueDeserializer<LocalDateTime> {
 
     public static final String APPLICATION_NAME_SPACE = "company-metrics-api";
 
@@ -23,9 +23,9 @@ public class LocalDateTimeDeSerializer extends JsonDeserializer<LocalDateTime> {
                 .ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
         try {
             JsonNode jsonNode = jsonParser.readValueAsTree();
-            return jsonNode.get("$date") == null ? LocalDateTime.parse(jsonNode.textValue(),
+            return jsonNode.get("$date") == null ? LocalDateTime.parse(jsonNode.stringValue(),
                     dateTimeFormatter) :
-                    LocalDateTime.parse(jsonNode.get("$date").textValue(), dateTimeFormatter);
+                    LocalDateTime.parse(jsonNode.get("$date").stringValue(), dateTimeFormatter);
 
         } catch (Exception exception) {
             LOGGER.error("LocalDateTime Deserialization failed.", exception,

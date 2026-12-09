@@ -10,9 +10,9 @@ import io.cucumber.java.en.When;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.companieshouse.api.metrics.AppointmentsApi;
 import uk.gov.companieshouse.api.metrics.CountsApi;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
@@ -24,7 +24,7 @@ import uk.gov.companieshouse.company.metrics.repository.metrics.CompanyMetricsRe
 
 public class CommonApiSteps {
 
-    private ResponseEntity<String> lastResponse;
+    private EntityExchangeResult<String> lastResponse;
 
     private static final String X_REQUEST_ID = "x-request-id";
     private static final String COMPANY_NUMBER = "companyNumber";
@@ -39,7 +39,7 @@ public class CommonApiSteps {
     private final CompanyMetricsRepository companyMetricsRepository;
 
     @Autowired
-    protected TestRestTemplate restTemplate;
+    protected RestTestClient restTestClient;
 
     public CommonApiSteps(CompanyMetricsRepository companyMetricsRepository) {
         this.companyMetricsRepository = companyMetricsRepository;
@@ -47,23 +47,23 @@ public class CommonApiSteps {
 
     @Given("the application running")
     public void theApplicationRunning() {
-        assertThat(restTemplate).isNotNull();
+        assertThat(restTestClient).isNotNull();
         lastResponse = null;
     }
 
     @When("the client invokes {string} endpoint")
     public void theClientInvokesAnEndpoint(String url) {
-        lastResponse = restTemplate.getForEntity(url, String.class);
+        lastResponse = restTestClient.get().uri(url).exchange().returnResult(String.class);
     }
 
     @Then("the client receives status code of {int}")
     public void theClientReceivesStatusCodeOf(int code) {
-        assertThat(lastResponse.getStatusCode()).isEqualTo(HttpStatus.valueOf(code));
+        assertThat(lastResponse.getStatus()).isEqualTo(HttpStatus.valueOf(code));
     }
 
     @And("the client receives response body as {string}")
     public void theClientReceivesRawResponse(String response) {
-        assertThat(lastResponse.getBody()).isEqualTo(response);
+        assertThat(lastResponse.getResponseBody()).isEqualTo(response);
     }
 
     @Given("A company metrics resource does not exist for a company number of {string}")

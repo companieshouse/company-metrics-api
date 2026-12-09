@@ -6,12 +6,9 @@ import io.cucumber.java.en.When;
 import java.util.Collections;
 import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.companieshouse.api.metrics.MetricsRecalculateApi;
 import uk.gov.companieshouse.company.metrics.config.CucumberContext;
 import uk.gov.companieshouse.company.metrics.repository.metrics.CompanyMetricsRepository;
@@ -20,7 +17,7 @@ import uk.gov.companieshouse.company.metrics.repository.metrics.CompanyMetricsRe
 public class CompanyMetricsApiErrorRetrySteps {
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private CompanyMetricsRepository companyMetricsRepository;
@@ -30,11 +27,15 @@ public class CompanyMetricsApiErrorRetrySteps {
     @When("I send POST request with an invalid payload that fails to de-serialised into Request object")
     public void iSendPOSTRequestWithARandomInvalidPayloadThatFailsToDeSerialisedIntoRequestObject() {
         Object badObject = "A bad object";
-        HttpEntity<Object> request = new HttpEntity<>(badObject,
-                iTestUtil.populateHttpHeaders("1234567"));
+        HttpHeaders headers = iTestUtil.populateHttpHeaders("1234567");
         String uri = "/company/1234567/metrics/recalculate";
-        ResponseEntity<Void> response = restTemplate.exchange(uri, HttpMethod.POST, request, Void.class);
-        CucumberContext.CONTEXT.set("statusCode", response.getStatusCodeValue());
+        int status = restTestClient.post().uri(uri)
+                .headers(h -> h.addAll(headers))
+                .body(badObject)
+                .exchange()
+                .returnResult(Void.class)
+                .getStatus().value();
+        CucumberContext.CONTEXT.set("statusCode", status);
     }
 
     @When("I send POST request with an no auth header")
@@ -44,10 +45,14 @@ public class CompanyMetricsApiErrorRetrySteps {
         headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
         headers.set("x-request-id", "1234567");
         MetricsRecalculateApi metricsRecalculateApi = iTestUtil.populateMetricsRecalculateApi(true);
-        HttpEntity<Object> request = new HttpEntity<>(metricsRecalculateApi, headers);
         String uri = "/company/1234567/metrics/recalculate";
-        ResponseEntity<Void> response = restTemplate.exchange(uri, HttpMethod.POST, request, Void.class);
-        CucumberContext.CONTEXT.set("statusCode", response.getStatusCodeValue());
+        int status = restTestClient.post().uri(uri)
+                .headers(h -> h.addAll(headers))
+                .body(metricsRecalculateApi)
+                .exchange()
+                .returnResult(Void.class)
+                .getStatus().value();
+        CucumberContext.CONTEXT.set("statusCode", status);
     }
 
     @When("I send POST a charges metrics recalculate request {string}")
@@ -59,11 +64,14 @@ public class CompanyMetricsApiErrorRetrySteps {
         headers.set("ERIC-Identity", "SOME_IDENTITY");
         headers.set("ERIC-Identity-Type", "key");
         headers.set("ERIC-Authorised-Key-Privileges", "internal-app");
-        HttpEntity<MetricsRecalculateApi> request = new HttpEntity<>(metricsRecalculateApi, headers);
-
         String uri = "/company/{company_number}/metrics/recalculate";
-        ResponseEntity<Void> response = restTemplate.exchange(uri, HttpMethod.POST, request, Void.class, companyNumber);
-        CucumberContext.CONTEXT.set("statusCode", response.getStatusCodeValue());
+        int status = restTestClient.post().uri(uri, companyNumber)
+                .headers(h -> h.addAll(headers))
+                .body(metricsRecalculateApi)
+                .exchange()
+                .returnResult(Void.class)
+                .getStatus().value();
+        CucumberContext.CONTEXT.set("statusCode", status);
     }
 
     @Then("Rest endpoint returns http response code {int} {string} to the client")

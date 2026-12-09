@@ -3,7 +3,6 @@ package uk.gov.companieshouse.company.metrics.steps;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.companieshouse.company.metrics.config.AbstractMongoConfig.mongoDBContainer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -14,14 +13,13 @@ import java.io.InputStreamReader;
 import java.util.List;
 import org.assertj.core.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.FileCopyUtils;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.companieshouse.api.charges.ChargeApi;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
 import uk.gov.companieshouse.api.metrics.MetricsRecalculateApi;
@@ -34,10 +32,10 @@ import uk.gov.companieshouse.company.metrics.repository.metrics.CompanyMetricsRe
 public class CompanyMetricsApiSteps {
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private ChargesRepository chargesRepository;
@@ -63,10 +61,11 @@ public class CompanyMetricsApiSteps {
 
     @Given("Company metrics api rest service is running")
     public void charges_delta_consumer_service_is_running() {
-        ResponseEntity<String> response = restTemplate.getForEntity(
-                "/healthcheck", String.class);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.valueOf(200));
-        assertThat(response.getBody()).isEqualTo("{\"status\":\"UP\"}");
+        EntityExchangeResult<String> response = restTestClient.get().uri("/healthcheck")
+                .exchange()
+                .returnResult(String.class);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.valueOf(200));
+        assertThat(response.getResponseBody()).isEqualTo("{\"status\":\"UP\"}");
     }
 
     @Given("the company charges database is down")
@@ -112,12 +111,13 @@ public class CompanyMetricsApiSteps {
     @When("I send GET request with company number {string}")
     public void i_send_get_request_with_company_number(String companyNumber) {
         String uri = "/company/{company_number}/metrics";
-        HttpEntity<?> request = new HttpEntity<>(iTestUtil.populateHttpHeaders("1234567"));
-        ResponseEntity<MetricsApi> response = restTemplate.exchange(uri, HttpMethod.GET, request,
-                MetricsApi.class, companyNumber);
+        EntityExchangeResult<MetricsApi> response = restTestClient.get().uri(uri, companyNumber)
+                .headers(h -> h.addAll(iTestUtil.populateHttpHeaders("1234567")))
+                .exchange()
+                .returnResult(MetricsApi.class);
 
-        CucumberContext.CONTEXT.set("statusCode", response.getStatusCodeValue());
-        CucumberContext.CONTEXT.set("getResponseBody", response.getBody());
+        CucumberContext.CONTEXT.set("statusCode", response.getStatus().value());
+        CucumberContext.CONTEXT.set("getResponseBody", response.getResponseBody());
     }
 
     @Then("the Get call response body should match {string} file")
@@ -127,7 +127,7 @@ public class CompanyMetricsApiSteps {
         String file = FileCopyUtils.copyToString(new InputStreamReader(
                 new FileInputStream("src/itest/resources/json/output/" + jsonFileName + ".json")));
 
-        MetricsApi expected = objectMapper.readValue(file, MetricsApi.class);
+        MetricsApi expected = jsonMapper.readValue(file, MetricsApi.class);
 
         MetricsApi actual = (MetricsApi) CucumberContext.CONTEXT.get("getResponseBody");
         assertThat(actual).isEqualTo(expected);
@@ -149,13 +149,14 @@ public class CompanyMetricsApiSteps {
         headers.set("ERIC-Identity", "SOME_IDENTITY");
         headers.set("ERIC-Identity-Type", "key");
         headers.set("ERIC-Authorised-Key-Privileges", "internal-app");
-        HttpEntity<MetricsRecalculateApi> request = new HttpEntity<>(metricsRecalculateApi,
-                headers);
-
         String uri = "/company/{company_number}/metrics/recalculate";
-        ResponseEntity<Void> response = restTemplate.exchange(uri, HttpMethod.POST, request,
-                Void.class, companyNumber);
-        CucumberContext.CONTEXT.set("statusCode", response.getStatusCodeValue());
+        int status = restTestClient.post().uri(uri, companyNumber)
+                .headers(h -> h.addAll(headers))
+                .body(metricsRecalculateApi)
+                .exchange()
+                .returnResult(Void.class)
+                .getStatus().value();
+        CucumberContext.CONTEXT.set("statusCode", status);
 
     }
 
@@ -186,13 +187,14 @@ public class CompanyMetricsApiSteps {
         headers.set("ERIC-Identity", "SOME_IDENTITY");
         headers.set("ERIC-Identity-Type", "key");
         headers.set("ERIC-Authorised-Key-Privileges", "internal-app");
-        HttpEntity<MetricsRecalculateApi> request = new HttpEntity<>(metricsRecalculateApi,
-                headers);
-
         String uri = "/company/{company_number}/metrics/recalculate";
-        ResponseEntity<Void> response = restTemplate.exchange(uri, HttpMethod.POST, request,
-                Void.class, companyNumber);
-        CucumberContext.CONTEXT.set("statusCode", response.getStatusCodeValue());
+        int status = restTestClient.post().uri(uri, companyNumber)
+                .headers(h -> h.addAll(headers))
+                .body(metricsRecalculateApi)
+                .exchange()
+                .returnResult(Void.class)
+                .getStatus().value();
+        CucumberContext.CONTEXT.set("statusCode", status);
 
     }
 

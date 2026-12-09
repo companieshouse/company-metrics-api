@@ -1,7 +1,5 @@
 package uk.gov.companieshouse.company.metrics.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Objects;
@@ -9,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.FileCopyUtils;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.companieshouse.api.metrics.InternalData;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
 import uk.gov.companieshouse.api.metrics.MetricsRecalculateApi;
@@ -17,19 +16,19 @@ import uk.gov.companieshouse.api.metrics.MetricsRecalculateApi;
 public class TestData {
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     public MetricsApi createMetricsApi(String jsonFileName) throws IOException {
 
         String companyMetricsDocument = loadTestDataFile(jsonFileName);
-        return getObjectMapper().readValue(companyMetricsDocument, MetricsApi.class);
+        return getJsonMapper().readValue(companyMetricsDocument, MetricsApi.class);
 
     }
 
     public Updated createUpdated(String jsonFileName) throws IOException {
 
         String companyMetricsDocument = loadTestDataFile(jsonFileName);
-        return getObjectMapper().readValue(companyMetricsDocument, Updated.class);
+        return getJsonMapper().readValue(companyMetricsDocument, Updated.class);
 
     }
 
@@ -39,10 +38,9 @@ public class TestData {
         return FileCopyUtils.copyToString(jsonPayload);
     }
 
-    public ObjectMapper getObjectMapper() {
-        objectMapper = objectMapper == null ? new ObjectMapper() : objectMapper;
-        objectMapper.registerModule(new JavaTimeModule());
-        return objectMapper;
+    public JsonMapper getJsonMapper() {
+        jsonMapper = jsonMapper == null ? new JsonMapper() : jsonMapper;
+        return jsonMapper;
     }
 
     public MetricsRecalculateApi populateMetricsRecalculateApiForCharges() {
@@ -123,7 +121,7 @@ public class TestData {
 
     public CompanyMetricsDocument populateUnversionedFullCompanyMetricsDocument() throws IOException {
         String content = loadTestDataFile("full-company-metrics-document.json");
-        return getObjectMapper().readValue(content, CompanyMetricsDocument.class);
+        return getJsonMapper().readValue(content, CompanyMetricsDocument.class);
     }
 
     public CompanyMetricsDocument populateFullCompanyMetricsDocument() throws IOException {

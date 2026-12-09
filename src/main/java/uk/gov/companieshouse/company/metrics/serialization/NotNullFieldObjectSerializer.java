@@ -1,30 +1,35 @@
 package uk.gov.companieshouse.company.metrics.serialization;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
 import java.util.Arrays;
 import org.apache.commons.lang3.ObjectUtils;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.json.JsonMapper;
 
-public class NotNullFieldObjectSerializer extends JsonSerializer<Object> {
+public class NotNullFieldObjectSerializer extends ValueSerializer<Object> {
+
+    private final JsonMapper jsonMapper;
+
+    public NotNullFieldObjectSerializer(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper.rebuild()
+                .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_EMPTY))
+                .build();
+    }
 
     @Override
     public void serialize(Object value, JsonGenerator jsonGenerator,
-            SerializerProvider serializerProvider) throws IOException {
+            SerializationContext serializerProvider) {
         if (isEmpty(serializerProvider, value)) {
             jsonGenerator.writeNull();
         } else {
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
-            jsonGenerator.writeRawValue(objectMapper.writeValueAsString(value));
+            jsonGenerator.writeRawValue(jsonMapper.writeValueAsString(value));
         }
     }
 
     @Override
-    public boolean isEmpty(SerializerProvider provider, Object value) {
+    public boolean isEmpty(SerializationContext provider, Object value) {
         return !isAnyFieldValueNotNull(value);
     }
 

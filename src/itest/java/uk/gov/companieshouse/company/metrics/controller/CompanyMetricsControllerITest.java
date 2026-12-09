@@ -9,12 +9,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.companieshouse.api.metrics.MetricsApi;
 import uk.gov.companieshouse.company.metrics.AbstractIntegrationTest;
 import uk.gov.companieshouse.company.metrics.model.CompanyMetricsDocument;
@@ -28,11 +26,11 @@ class CompanyMetricsControllerITest extends AbstractIntegrationTest {
     private static final String MOCK_COMPANY_NUMBER = "12345678";
     private static final String COMPANY_URL = String.format("/company/%s/metrics", MOCK_COMPANY_NUMBER);
 
-    @MockBean
+    @MockitoBean
     private CompanyMetricsService companyMetricsService;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     private TestData testData;
 
@@ -57,11 +55,9 @@ class CompanyMetricsControllerITest extends AbstractIntegrationTest {
 
         when(companyMetricsService.getMetrics(MOCK_COMPANY_NUMBER)).thenReturn(Optional.of(companyMetricsDocument));
 
-        HttpEntity<?> request = new HttpEntity<>(iTestUtil.populateHttpHeaders("1234567"));
-        ResponseEntity<MetricsApi> responseEntity = restTemplate.exchange(COMPANY_URL, HttpMethod.GET, request,
-                MetricsApi.class);
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(responseEntity.getBody()).usingRecursiveComparison()
+        EntityExchangeResult<MetricsApi> result = getCompanyMetricsResult();
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody()).usingRecursiveComparison()
                 .isEqualTo(companyMetricsDocument.getCompanyMetrics());
     }
 
@@ -71,21 +67,24 @@ class CompanyMetricsControllerITest extends AbstractIntegrationTest {
     void getCompanyMetricsNotFound() {
         when(companyMetricsService.getMetrics(MOCK_COMPANY_NUMBER)).thenReturn(Optional.empty());
 
-        HttpEntity<?> request = new HttpEntity<>(iTestUtil.populateHttpHeaders("1234567"));
-        ResponseEntity<MetricsApi> responseEntity = restTemplate.exchange(COMPANY_URL, HttpMethod.GET, request,
-                MetricsApi.class);
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(responseEntity.getBody()).isNull();
+        EntityExchangeResult<MetricsApi> result = getCompanyMetricsResult();
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(result.getResponseBody()).isNull();
     }
 
     @Test
     @DisplayName("When calling get company metrics - returns a 500 INTERNAL SERVER ERROR")
     void getCompanyMetricsInternalServerError() {
         when(companyMetricsService.getMetrics(any())).thenThrow(RuntimeException.class);
-        HttpEntity<?> request = new HttpEntity<>(iTestUtil.populateHttpHeaders("1234567"));
-        ResponseEntity<MetricsApi> responseEntity = restTemplate.exchange(COMPANY_URL, HttpMethod.GET, request,
-                MetricsApi.class);
+        EntityExchangeResult<MetricsApi> result = getCompanyMetricsResult();
 
-        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    private EntityExchangeResult<MetricsApi> getCompanyMetricsResult() {
+        return restTestClient.get().uri(COMPANY_URL)
+                .headers(h -> h.addAll(iTestUtil.populateHttpHeaders("1234567")))
+                .exchange()
+                .returnResult(MetricsApi.class);
     }
 }

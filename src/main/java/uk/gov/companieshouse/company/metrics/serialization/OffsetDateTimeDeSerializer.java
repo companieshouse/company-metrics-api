@@ -1,17 +1,17 @@
 package uk.gov.companieshouse.company.metrics.serialization;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 import uk.gov.companieshouse.company.metrics.logging.DataMapHolder;
 import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 
 
-public class OffsetDateTimeDeSerializer extends JsonDeserializer<OffsetDateTime> {
+public class OffsetDateTimeDeSerializer extends ValueDeserializer<OffsetDateTime> {
 
     public static final String APPLICATION_NAME_SPACE = "company-profile-api";
 
@@ -23,7 +23,7 @@ public class OffsetDateTimeDeSerializer extends JsonDeserializer<OffsetDateTime>
         try {
             JsonNode jsonNode = jsonParser.readValueAsTree();
             return OffsetDateTime.parse(jsonNode.get("$date")
-                    .textValue(), DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+                    .stringValue(), DateTimeFormatter.ISO_OFFSET_DATE_TIME);
         } catch (Exception exception) {
             LOGGER.error("OffsetDateTime Deserialization failed.", exception,
                     DataMapHolder.getLogMap());

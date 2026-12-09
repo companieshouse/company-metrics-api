@@ -5,9 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -16,6 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
 
 @ExtendWith(MockitoExtension.class)
 class LocalDateTimeDeSerializerTest {
@@ -40,7 +40,7 @@ class LocalDateTimeDeSerializerTest {
     @Test
     void testDeserializeTextValue() {
         when(jsonNode.get(any())).thenReturn(jsonNode);
-        when(jsonNode.textValue()).thenReturn(DATE_STRING);
+        when(jsonNode.stringValue()).thenReturn(DATE_STRING);
         LocalDateTime localDateTime = deserializer.deserialize(jsonParser, deserializationContext);
 
         assertEquals(LocalDateTime.parse(DATE_STRING, DateTimeFormatter.ISO_DATE_TIME), localDateTime);
@@ -49,7 +49,7 @@ class LocalDateTimeDeSerializerTest {
     @Test
     void testDeserializeWithException() {
         when(jsonNode.get(any())).thenReturn(jsonNode);
-        when(jsonNode.textValue()).thenThrow(new IllegalStateException("exception"));
+        when(jsonNode.stringValue()).thenThrow(new IllegalStateException("exception"));
 
         assertThrows(RuntimeException.class, () -> deserializer.deserialize(jsonParser, deserializationContext));
     }

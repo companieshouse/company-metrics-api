@@ -1,16 +1,15 @@
 package uk.gov.companieshouse.company.metrics.serialization;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
 import org.apache.commons.lang3.StringUtils;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class NonBlankStringSerializer extends JsonSerializer<String> {
+public class NonBlankStringSerializer extends ValueSerializer<String> {
 
     @Override
     public void serialize(String value, JsonGenerator jsonGenerator,
-            SerializerProvider serializerProvider) throws IOException {
+            SerializationContext serializerProvider) {
         if (isEmpty(serializerProvider, value)) {
             jsonGenerator.writeNull();
         } else {
@@ -19,7 +18,7 @@ public class NonBlankStringSerializer extends JsonSerializer<String> {
     }
 
     @Override
-    public boolean isEmpty(SerializerProvider provider, String value) {
+    public boolean isEmpty(SerializationContext provider, String value) {
         return StringUtils.isBlank(value);
     }
 }
