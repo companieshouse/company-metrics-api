@@ -53,15 +53,20 @@ test-unit            Run unit tests
 ```
 For further reading on development notes, see [company-metrics-documentation](https://companieshouse.atlassian.net/wiki/spaces/TS/pages/7021953209/company-metrics-documentation) on Confluence.
 
-
-## Running mongodb locally
-From root folder of this project run ```docker-compose up -d```
-
 ## Running tests
 
 Run unit tests with `mvn test`. With Docker running, run integration tests with
 `mvn failsafe:integration-test failsafe:verify` after `mvn test-compile`.
 Run `mvn verify` to build the executable jar and run both suites.
+
+## Running app locally in CHS Docker
+
+``` bash
+cd ~/docker-chs-development
+chs-dev services enable company-metrics-api
+chs-dev development enable company-metrics-api
+chs-dev up
+```
 
 ## OpenTelemetry
 
