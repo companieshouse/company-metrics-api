@@ -1,7 +1,7 @@
 company-metrics-api
 =========================
 
-company-metrics-api is responsible for 
+The company-metrics-api is responsible for 
 1. Persisting company metrics collection to database
 2. Company Metrics API has a single RESTful endpoint to GET company metrics and a single RPC (action based) endpoint to force a metrics recalculation
 3. Company Metrics API is a store for few different types of resource metrics: charges, officers and pscs.
@@ -25,7 +25,7 @@ already persisted.
 
 ![Company metrics architecture](docs/images/company-metrics-architecture.png)
 
-For further reading, see
+For further reading on the architecture, see
 [Data Synchronisation Service Architecture](https://companieshouse.atlassian.net/wiki/spaces/DSPR/pages/3634724966/Data+Synchronisation+Service+Architecture)
 on Confluence.
 
@@ -51,6 +51,8 @@ test-integration     Run integration tests
 test-unit            Run unit tests
 
 ```
+For further reading on development notes, see [company-metrics-documentation](https://companieshouse.atlassian.net/wiki/spaces/TS/pages/7021953209/company-metrics-documentation) on Confluence.
+
 
 ## Running mongodb locally
 From root folder of this project run ```docker-compose up -d```
